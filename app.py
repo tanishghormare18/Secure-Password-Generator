@@ -1,26 +1,58 @@
 import secrets
 import string
-def generate_password(length,use_uppercase,use_lowercase,use_numbers,use_symbols):
-    characters =""
+
+
+def generate_password(length, use_uppercase, use_lowercase,
+                      use_numbers, use_symbols):
+
+    character_groups = []
+
     if use_uppercase:
-        characters += string.ascii_uppercase
+        character_groups.append(string.ascii_uppercase)
 
     if use_lowercase:
-        characters += string.ascii_lowercase
+        character_groups.append(string.ascii_lowercase)
 
     if use_numbers:
-        characters += string.digits
+        character_groups.append(string.digits)
 
     if use_symbols:
-        characters += "~!@#$%^&*()_+-="
+        character_groups.append("!@#$%^&*()-_=+")
 
-    if not characters:
-        return None
+    # Check whether at least one category is selected
+    if not character_groups:
+        raise ValueError("Select at least one character category.")
 
-    password = ""
-    for i in range(length):
-        password += secrets.choice(characters)
-    return password 
+    # Check minimum required length
+    if length < len(character_groups):
+        raise ValueError("Length is too short for selected categories.")
 
-password = generate_password(15,True,True,True,True)
-print("Generated Password:",password)
+    # Select one character from every selected category
+    password_characters = [
+        secrets.choice(group) for group in character_groups
+    ]
+
+    # Combine all selected character groups
+    all_characters = "".join(character_groups)
+
+    # Fill remaining positions
+    for _ in range(length - len(password_characters)):
+        password_characters.append(secrets.choice(all_characters))
+
+    # Randomly shuffle the final characters
+    secrets.SystemRandom().shuffle(password_characters)
+
+    return "".join(password_characters)
+
+
+# Test the improved generator
+password = generate_password(
+    16,
+    True,
+    True,
+    True,
+    True
+)
+
+print("Generated Password:", password)
+print("Password Length:", len(password))
